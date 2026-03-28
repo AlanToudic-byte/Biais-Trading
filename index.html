@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALGORA — Checklist Biais Fondamental</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #080808;
+    --bg1:      #0f0f0f;
+    --bg2:      #141414;
+    --bg3:      #1a1a1a;
+    --cyan:     #00d4e8;
+    --cyan2:    #007f8c;
+    --white:    #efefef;
+    --grey:     #444;
+    --grey2:    #777;
+    --green:    #00e676;
+    --red:      #ff3d57;
+    --yellow:   #ffd600;
+    --blue:     #4dabf7;
+    --border:   #202020;
+    --mono:     'Share Tech Mono', monospace;
+    --sans:     'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+    background: var(--bg1);
+    border-bottom: 1px solid var(--cyan2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: var(--mono); color: var(--cyan); font-size: 18px; letter-spacing: 4px; }
+  .logo span { color: var(--white); }
+  .week-label { font-family: var(--mono); font-size: 11px; color: var(--grey2); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 0;
+    background: var(--bg1);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    padding: 0 20px;
+  }
+  .tab {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 2px;
+    padding: 14px 22px; cursor: pointer; color: var(--grey2);
+    border-bottom: 2px solid transparent;
+    transition: all .2s; white-space: nowrap;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--cyan); border-bottom: 2px solid var(--cyan); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .stitle {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 4px;
+    color: var(--cyan); margin-bottom: 6px;
+  }
+  .ssubtitle { font-size: 13px; color: var(--grey2); margin-bottom: 24px; font-family: var(--mono); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 4px; margin-bottom: 14px; overflow: hidden;
+  }
+  .card-head {
+    background: var(--bg2); padding: 12px 18px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+    color: var(--cyan); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-body { padding: 16px 18px; }
+
+  /* ── DONNEE GRID ── */
+  .donnee-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-top: 12px;
+  }
+  .devise-col label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    display: block; margin-bottom: 6px;
+  }
+  .devise-col.usd label { color: var(--blue); }
+  .devise-col.eur label { color: var(--green); }
+  .devise-col.gbp label { color: var(--red); }
+
+  select, textarea, input {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--white); font-family: var(--mono); font-size: 12px;
+    padding: 8px 10px; border-radius: 3px; width: 100%;
+    outline: none; transition: border-color .2s;
+    -webkit-appearance: none;
+  }
+  select { cursor: pointer; }
+  select:focus, textarea:focus, input:focus { border-color: var(--cyan2); }
+  textarea { resize: vertical; min-height: 54px; }
+
+  /* ── QUESTIONS HINT ── */
+  .hints { margin: 8px 0 12px; }
+  .hint {
+    font-size: 12px; color: var(--grey2); font-family: var(--mono);
+    padding: 2px 0; display: block;
+  }
+  .hint::before { content: "▸ "; color: var(--cyan2); }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 2px;
+    padding: 12px 24px; border-radius: 3px; cursor: pointer;
+    border: none; transition: all .2s;
+  }
+  .btn-primary { background: var(--cyan); color: #000; font-weight: bold; }
+  .btn-primary:hover { background: var(--cyan2); color: var(--white); }
+  .btn-ghost {
+    background: transparent; color: var(--cyan);
+    border: 1px solid var(--cyan2);
+  }
+  .btn-ghost:hover { background: var(--bg2); }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid #3a1a1a; }
+  .btn-danger:hover { background: #1a0808; }
+
+  /* ── COMPARE TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; }
+  .compare-table th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 3px;
+    color: var(--cyan); text-align: center; padding: 12px 8px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .compare-table th:first-child { text-align: left; }
+  .compare-table td {
+    padding: 10px 8px; border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; text-align: center;
+  }
+  .compare-table td:first-child { text-align: left; color: var(--grey2); font-size: 11px; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .score-row td { background: var(--bg2); font-size: 22px; font-weight: bold; padding: 16px 8px; }
+  .score-row td:first-child { font-size: 11px; color: var(--cyan); letter-spacing: 2px; }
+
+  /* ── BIAIS FINAL ── */
+  .biais-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .biais-card { background: var(--bg1); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+  .biais-pair { font-family: var(--mono); font-size: 22px; font-weight: bold; margin-bottom: 18px; }
+  .biais-pair.eurusd { color: var(--green); }
+  .biais-pair.gbpusd { color: var(--red); }
+
+  .radio-group { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; cursor: pointer;
+    padding: 8px 14px; border-radius: 3px;
+    border: 1px solid var(--border); transition: all .2s;
+  }
+  .radio-opt input { width: auto; }
+  .radio-opt.haussier:has(input:checked) { border-color: var(--green); background: rgba(0,230,118,.08); color: var(--green); }
+  .radio-opt.neutre:has(input:checked)   { border-color: var(--yellow); background: rgba(255,214,0,.08); color: var(--yellow); }
+  .radio-opt.baissier:has(input:checked) { border-color: var(--red);    background: rgba(255,61,87,.08);  color: var(--red); }
+
+  .slider-wrap { margin-bottom: 20px; }
+  .slider-label { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--grey2); margin-bottom: 8px; }
+  .slider-row { display: flex; align-items: center; gap: 16px; }
+  input[type=range] {
+    -webkit-appearance: auto;
+    flex: 1; accent-color: var(--cyan);
+    background: none; border: none; padding: 0;
+  }
+  .conv-val { font-family: var(--mono); font-size: 28px; color: var(--cyan); min-width: 54px; }
+
+  /* ── SCENARIOS ── */
+  .scenario-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .scenario-table th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    color: var(--grey2); text-align: left; padding: 8px 12px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .scenario-table td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-family: var(--mono); font-size: 11px;
+  }
+  .scenario-table tr:last-child td { border-bottom: none; }
+  .action-cell { color: var(--cyan); }
+
+  /* ── SOURCES ── */
+  .source-link {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 18px; border-bottom: 1px solid var(--border);
+  }
+  .source-link:last-child { border-bottom: none; }
+  .source-name { font-family: var(--mono); font-size: 12px; color: var(--white); }
+  .source-url { font-family: var(--mono); font-size: 10px; color: var(--grey2); margin-top: 2px; }
+  .source-btn {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+    padding: 5px 12px; background: transparent;
+    border: 1px solid var(--cyan2); color: var(--cyan);
+    border-radius: 3px; cursor: pointer; text-decoration: none;
+    transition: all .2s; white-space: nowrap;
+  }
+  .source-btn:hover { background: var(--bg2); }
+
+  /* ── CAL ── */
+  .cal-day { background: var(--bg1); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 10px; overflow: hidden; }
+  .cal-day-head {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg2); padding: 10px 18px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+  }
+  .risk-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11px; color: var(--grey2); }
+  .risk-toggle input { width: auto; accent-color: var(--red); }
+  .risk-toggle.active { color: var(--red); }
+
+  /* ── ALERT BAR ── */
+  .alert { background: rgba(255,214,0,.07); border: 1px solid rgba(255,214,0,.2); border-radius: 4px; padding: 12px 18px; margin-top: 20px; font-family: var(--mono); font-size: 11px; color: var(--yellow); }
+
+  /* ── RESUME GRID ── */
+  .resume-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 20px; }
+  .resume-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 16px; }
+  .resume-dev { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; margin-bottom: 12px; }
+  .resume-field { font-size: 11px; color: var(--grey2); font-family: var(--mono); margin-bottom: 4px; }
+
+  /* ── RESULT BOX ── */
+  .result-box {
+    display: none; margin-top: 24px;
+    background: var(--bg1); border: 1px solid var(--cyan2);
+    border-radius: 4px; padding: 24px;
+  }
+  .result-box.show { display: block; }
+  .result-title { font-family: var(--mono); font-size: 11px; letter-spacing: 4px; color: var(--cyan); margin-bottom: 16px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .result-row:last-child { border-bottom: none; }
+  .result-pair { font-family: var(--mono); font-size: 16px; }
+  .result-biais { font-family: var(--mono); font-size: 18px; font-weight: bold; }
+  .result-biais.H { color: var(--green); }
+  .result-biais.N { color: var(--yellow); }
+  .result-biais.B { color: var(--red); }
+  .result-conv { font-family: var(--mono); font-size: 13px; color: var(--grey2); }
+
+  /* ── SEP ── */
+  .sep { height: 1px; background: var(--border); margin: 20px 0; }
+  .sep-cyan { height: 1px; background: var(--cyan2); margin: 8px 0; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--grey); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    .donnee-grid { grid-template-columns: 1fr; }
+    .biais-grid  { grid-template-columns: 1fr; }
+    .resume-grid { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">▲ ALGORA <span>FINANCE</span></div>
+  <div class="week-label" id="weekLabel"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('donnees')">01 — DONNÉES</button>
+  <button class="tab" onclick="showTab('compare')">02 — COMPARAISON</button>
+  <button class="tab" onclick="showTab('biais')">03 — BIAIS FINAL</button>
+  <button class="tab" onclick="showTab('sources')">04 — SOURCES</button>
+  <button class="tab" onclick="showTab('cal')">05 — CALENDRIER</button>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- TAB 1 — DONNÉES                         -->
+<!-- ════════════════════════════════════════ -->
+<div class="panel active" id="panel-donnees">
+  <div class="stitle">RÉCOLTE DES DONNÉES FONDAMENTALES</div>
+  <div class="ssubtitle">Remplis chaque donnée pour USD, EUR et GBP — 15 minutes max.</div>
+
+  <!-- Donnée 01 — Taux -->
+  <div class="card">
+    <div class="card-head">01 — TAUX D'INTÉRÊT <span style="color:var(--grey2);font-size:10px">L'argent va là où il est le mieux rémunéré</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">Différentiel de taux actuel ? (Fed vs BCE, Fed vs BoE)</span>
+        <span class="hint">Le marché anticipe-t-il un changement ? Dans quel sens ?</span>
+        <span class="hint">Divergence entre banques centrales ?</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="taux_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="taux_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="taux_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="taux_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="taux_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="taux_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donnée 02 — CPI -->
+  <div class="card">
+    <div class="card-head">02 — INFLATION (CPI) <span style="color:var(--grey2);font-size:10px">Actual vs Forecast, pas Actual vs Previous</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">Le dernier CPI est sorti au-dessus ou en-dessous du consensus ?</span>
+        <span class="hint">Core CPI (hors alim/énergie) — tendance sur 3 mois ?</span>
+        <span class="hint">Inflation au-dessus ou en-dessous du target de 2% ?</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="cpi_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cpi_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="cpi_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cpi_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="cpi_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cpi_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donnée 03 — Emploi -->
+  <div class="card">
+    <div class="card-head">03 — EMPLOI / NFP <span style="color:var(--grey2);font-size:10px">Attention aux révisions des 2 mois précédents</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">NFP positif ou négatif vs consensus ?</span>
+        <span class="hint">Révisions des 2 mois précédents : hausse ou baisse ?</span>
+        <span class="hint">Salaires (AHE) : accélèrent ou ralentissent ?</span>
+        <span class="hint">Taux de chômage : stable, monte ou descend ?</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="emploi_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="emploi_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="emploi_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="emploi_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="emploi_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="emploi_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donnée 04 — PMI -->
+  <div class="card">
+    <div class="card-head">04 — PMI <span style="color:var(--grey2);font-size:10px">Indicateur avancé — bouge avant le PIB</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">Au-dessus ou en-dessous de 50 ? Expansion ou contraction ?</span>
+        <span class="hint">Tendance sur 3 mois : amélioration ou détérioration ?</span>
+        <span class="hint">US vs Europe vs UK — qui surperforme ?</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="pmi_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="pmi_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="pmi_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="pmi_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="pmi_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="pmi_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donnée 05 — BC -->
+  <div class="card">
+    <div class="card-head">05 — BANQUES CENTRALES <span style="color:var(--grey2);font-size:10px">Hawkish / Dovish / Pivot</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">Le ton a-t-il changé depuis la dernière réunion ? Plus hawkish ou dovish ?</span>
+        <span class="hint">Signaux de pivot ? (passage hausse → pause → baisse)</span>
+        <span class="hint">Dissidence dans le vote ? (ex: 7-2 vs unanime)</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="bc_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="bc_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="bc_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="bc_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="bc_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="bc_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donnée 06 — COT -->
+  <div class="card">
+    <div class="card-head">06 — COT <span style="color:var(--grey2);font-size:10px">Confirme ou contredit — jamais signal d'entrée</span></div>
+    <div class="card-body">
+      <div class="hints">
+        <span class="hint">Institutionnels net long ou net short sur cette devise ?</span>
+        <span class="hint">Positionnement augmente ou diminue semaine après semaine ?</span>
+        <span class="hint">Extrême historique ? (prudence si oui)</span>
+        <span class="hint">Le COT confirme ou contredit ton biais ?</span>
+      </div>
+      <div class="donnee-grid">
+        <div class="devise-col usd"><label>🇺🇸 USD</label><select id="cot_usd"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cot_usd_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col eur"><label>🇪🇺 EUR</label><select id="cot_eur"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cot_eur_note" placeholder="Notes..."></textarea></div>
+        <div class="devise-col gbp"><label>🇬🇧 GBP</label><select id="cot_gbp"><option>Haussier</option><option selected>Neutre</option><option>Baissier</option></select><textarea id="cot_gbp_note" placeholder="Notes..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calculerBiais()">CALCULER MON BIAIS →</button>
+    <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder</button>
+    <button class="btn btn-danger" onclick="resetConfirm()">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- TAB 2 — COMPARAISON                     -->
+<!-- ════════════════════════════════════════ -->
+<div class="panel" id="panel-compare">
+  <div class="stitle">COMPARAISON EUR vs GBP</div>
+  <div class="ssubtitle">Quelle devise est la plus forte face au Dollar ?</div>
+
+  <div class="card">
+    <div class="card-head">TABLEAU CRITÈRE PAR CRITÈRE</div>
+    <div class="card-body" style="padding:0">
+      <table class="compare-table">
+        <thead><tr><th>CRITÈRE</th><th>EUR 🇪🇺</th><th>GBP 🇬🇧</th><th>AVANTAGE</th></tr></thead>
+        <tbody id="compareBody"></tbody>
+        <tfoot>
+          <tr class="score-row">
+            <td>SCORE →</td>
+            <td id="scoreEur" style="color:var(--green)">—</td>
+            <td id="scoreGbp" style="color:var(--green)">—</td>
+            <td id="vehicule" style="color:var(--cyan);font-size:14px">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="resume-grid">
+    <div class="resume-card">
+      <div class="resume-dev" style="color:var(--blue)">🇺🇸 DOLLAR</div>
+      <div class="resume-field">Tendance globale</div>
+      <textarea id="res_usd_tend" placeholder="Ex: Hawkish, taux hauts maintenus..." style="margin-bottom:10px"></textarea>
+      <div class="resume-field">Facteur principal</div>
+      <textarea id="res_usd_fact" placeholder="Ex: CPI chaud, NFP solide..."></textarea>
+      <div class="resume-field" style="margin-top:10px">Risque majeur</div>
+      <textarea id="res_usd_risk" placeholder="Ex: FOMC surprise dovish..."></textarea>
+    </div>
+    <div class="resume-card">
+      <div class="resume-dev" style="color:var(--green)">🇪🇺 EURO</div>
+      <div class="resume-field">Tendance globale</div>
+      <textarea id="res_eur_tend" placeholder="Ex: Dovish, BCE en pause..." style="margin-bottom:10px"></textarea>
+      <div class="resume-field">Facteur principal</div>
+      <textarea id="res_eur_fact" placeholder="Ex: PMI en contraction..."></textarea>
+      <div class="resume-field" style="margin-top:10px">Risque majeur</div>
+      <textarea id="res_eur_risk" placeholder="Ex: CPI surprise haussière..."></textarea>
+    </div>
+    <div class="resume-card">
+      <div class="resume-dev" style="color:var(--red)">🇬🇧 STERLING</div>
+      <div class="resume-field">Tendance globale</div>
+      <textarea id="res_gbp_tend" placeholder="Ex: Hawkish relatif, BoE maintient..." style="margin-bottom:10px"></textarea>
+      <div class="resume-field">Facteur principal</div>
+      <textarea id="res_gbp_fact" placeholder="Ex: Inflation UK persistante..."></textarea>
+      <div class="resume-field" style="margin-top:10px">Risque majeur</div>
+      <textarea id="res_gbp_risk" placeholder="Ex: NFP UK décevant..."></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calculerBiais()">CALCULER MON BIAIS →</button>
+    <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- TAB 3 — BIAIS FINAL                     -->
+<!-- ════════════════════════════════════════ -->
+<div class="panel" id="panel-biais">
+  <div class="stitle">BIAIS FINAL DE LA SEMAINE</div>
+  <div class="ssubtitle">Haussier, Baissier ou Neutre ? Avec un % de conviction.</div>
+
+  <div class="biais-grid">
+    <!-- EUR/USD -->
+    <div class="biais-card">
+      <div class="biais-pair eurusd">EUR / USD</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--grey2);margin-bottom:12px;letter-spacing:2px">BIAIS</div>
+      <div class="radio-group">
+        <label class="radio-opt haussier"><input type="radio" name="biais_eur" value="Haussier" id="eur_h"> HAUSSIER</label>
+        <label class="radio-opt neutre"><input type="radio" name="biais_eur" value="Neutre" id="eur_n" checked> NEUTRE</label>
+        <label class="radio-opt baissier"><input type="radio" name="biais_eur" value="Baissier" id="eur_b"> BAISSIER</label>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-label">CONVICTION</div>
+        <div class="slider-row">
+          <input type="range" min="0" max="100" value="50" id="conv_eur" oninput="document.getElementById('conv_eur_val').textContent=this.value">
+          <span class="conv-val"><span id="conv_eur_val">50</span><span style="font-size:16px;color:var(--grey2)">%</span></span>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--grey2);margin-bottom:8px;letter-spacing:2px">PLAN / NOTES</div>
+      <textarea id="plan_eur" placeholder="Sur quels setups tu cherches, quels jours éviter, quel scénario invalide ton biais..." style="min-height:80px"></textarea>
+    </div>
+
+    <!-- GBP/USD -->
+    <div class="biais-card">
+      <div class="biais-pair gbpusd">GBP / USD</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--grey2);margin-bottom:12px;letter-spacing:2px">BIAIS</div>
+      <div class="radio-group">
+        <label class="radio-opt haussier"><input type="radio" name="biais_gbp" value="Haussier" id="gbp_h"> HAUSSIER</label>
+        <label class="radio-opt neutre"><input type="radio" name="biais_gbp" value="Neutre" id="gbp_n" checked> NEUTRE</label>
+        <label class="radio-opt baissier"><input type="radio" name="biais_gbp" value="Baissier" id="gbp_b"> BAISSIER</label>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-label">CONVICTION</div>
+        <div class="slider-row">
+          <input type="range" min="0" max="100" value="50" id="conv_gbp" oninput="document.getElementById('conv_gbp_val').textContent=this.value">
+          <span class="conv-val"><span id="conv_gbp_val">50</span><span style="font-size:16px;color:var(--grey2)">%</span></span>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--grey2);margin-bottom:8px;letter-spacing:2px">PLAN / NOTES</div>
+      <textarea id="plan_gbp" placeholder="Sur quels setups tu cherches, quels jours éviter, quel scénario invalide ton biais..." style="min-height:80px"></textarea>
+    </div>
+  </div>
+
+  <div class="alert">⚠️ Pas de biais clair = pas de trade. Si conviction &lt; 60%, passe ton tour. Le marché sera toujours là la semaine prochaine.</div>
+
+  <!-- Résultat calculé -->
+  <div class="result-box" id="resultBox">
+    <div class="result-title">BIAIS CALCULÉ AUTOMATIQUEMENT</div>
+    <div class="result-row">
+      <span class="result-pair" style="color:var(--green)">EUR/USD</span>
+      <span class="result-biais" id="res_eur_biais">—</span>
+      <span class="result-conv" id="res_eur_conv">—</span>
+    </div>
+    <div class="result-row">
+      <span class="result-pair" style="color:var(--red)">GBP/USD</span>
+      <span class="result-biais" id="res_gbp_biais">—</span>
+      <span class="result-conv" id="res_gbp_conv">—</span>
+    </div>
+    <div style="margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--grey2)">Ajuste selon ton analyse qualitative — le calcul est une base, pas une vérité.</div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="stitle" style="margin-bottom:12px">SCÉNARIOS DE LECTURE RAPIDE</div>
+  <table class="scenario-table">
+    <thead><tr><th>SCÉNARIO</th><th>LECTURE</th><th>ACTION</th></tr></thead>
+    <tbody>
+      <tr><td>CPI chaud + NFP fort + Fed hawkish + COT long USD</td><td>🔴 Dollar très fort</td><td class="action-cell">Biais BEARISH EUR/USD et GBP/USD</td></tr>
+      <tr><td>NFP négatif + PMI &lt; 50 + Fed dovish + COT short USD</td><td>🟢 Dollar faible</td><td class="action-cell">Biais HAUSSIER EUR/USD et GBP/USD</td></tr>
+      <tr><td>Données mixtes, COT flat, pas de changement de ton</td><td>🟡 Neutre / incertain</td><td class="action-cell">Pas de biais clair = pas de trade</td></tr>
+      <tr><td>Biais clair MAIS COT opposé</td><td>⚠️ Conflit</td><td class="action-cell">Réduire conviction ou passer</td></tr>
+    </tbody>
+  </table>
+
+  <div class="btn-row" style="margin-top:24px">
+    <button class="btn btn-primary" onclick="exporterTxt()">EXPORTER EN TXT</button>
+    <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- TAB 4 — SOURCES                         -->
+<!-- ════════════════════════════════════════ -->
+<div class="panel" id="panel-sources">
+  <div class="stitle">SOURCES & LIENS DIRECTS</div>
+  <div class="ssubtitle">Bookmark ces sites. Ouvre-les dans l'ordre chaque dimanche soir.</div>
+
+  <div id="sourcesContainer"></div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- TAB 5 — CALENDRIER                      -->
+<!-- ════════════════════════════════════════ -->
+<div class="panel" id="panel-cal">
+  <div class="stitle">CALENDRIER ÉCONOMIQUE DE LA SEMAINE</div>
+  <div class="ssubtitle">Note les événements à fort impact. Jours à risque = tu ne trades pas.</div>
+
+  <div id="calContainer"></div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-head">RÈGLE D'OR</div>
+    <div class="card-body" style="font-family:var(--mono);font-size:12px;color:var(--grey2);line-height:1.8">
+      Si ton analyse dit <span style="color:var(--green)">HAUSSIER</span> mais le COT montre des instits massivement <span style="color:var(--red)">SHORT</span>…<br>
+      tu as un conflit. Réduis ta conviction ou passe ton tour.<br>
+      <span style="color:var(--white)">Quand t'as un doute, t'as pas de doute.</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DONNÉES DE CONFIG
+// ─────────────────────────────────────────────
+const DONNEES = [
+  { key: 'taux',   label: '01 — TAUX' },
+  { key: 'cpi',    label: '02 — CPI' },
+  { key: 'emploi', label: '03 — EMPLOI' },
+  { key: 'pmi',    label: '04 — PMI' },
+  { key: 'bc',     label: '05 — BC' },
+  { key: 'cot',    label: '06 — COT' },
+];
+
+const SOURCES_DATA = {
+  '💰 TAUX D\'INTÉRÊT': [
+    { name: 'CME FedWatch',       url: 'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html' },
+    { name: 'Taux (TradingEco)',  url: 'https://tradingeconomics.com/country-list/interest-rate' },
+  ],
+  '📈 INFLATION (CPI)': [
+    { name: 'CPI US',             url: 'https://tradingeconomics.com/united-states/inflation-cpi' },
+    { name: 'CPI Zone Euro',      url: 'https://tradingeconomics.com/euro-area/inflation-cpi' },
+    { name: 'CPI UK',             url: 'https://tradingeconomics.com/united-kingdom/inflation-cpi' },
+  ],
+  '👷 EMPLOI / NFP': [
+    { name: 'NFP (BLS officiel)', url: 'https://www.bls.gov/news.release/empsit.nr0.htm' },
+    { name: 'NFP + révisions',    url: 'https://tradingeconomics.com/united-states/non-farm-payrolls' },
+  ],
+  '🏭 PMI': [
+    { name: 'PMI Manufacturing',  url: 'https://tradingeconomics.com/country-list/manufacturing-pmi' },
+    { name: 'PMI Services',       url: 'https://tradingeconomics.com/country-list/services-pmi' },
+  ],
+  '🏛️ BANQUES CENTRALES': [
+    { name: 'ForexLive',          url: 'https://www.forexlive.com' },
+    { name: 'FXStreet',           url: 'https://www.fxstreet.com/news' },
+    { name: 'Fed',                url: 'https://www.federalreserve.gov' },
+    { name: 'BCE',                url: 'https://www.ecb.europa.eu' },
+    { name: 'BoE',                url: 'https://www.bankofengland.co.uk' },
+  ],
+  '📅 CALENDRIER ÉCON.': [
+    { name: 'Myfxbook Calendar',  url: 'https://www.myfxbook.com/forex-economic-calendar' },
+    { name: 'TradingEco Calendar',url: 'https://tradingeconomics.com/calendar' },
+  ],
+  '📊 COT': [
+    { name: 'Tradingster (graphique)', url: 'https://www.tradingster.com' },
+    { name: 'CFTC (données brutes)',   url: 'https://www.cftc.gov/dea/futures/deacmesf.htm' },
+  ],
+};
+
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  setWeekLabel();
+  buildSources();
+  buildCal();
+  buildCompareBody();
+  charger();
+});
+
+function setWeekLabel() {
+  const today = new Date();
+  const day = today.getDay();
+  const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(today.setDate(diff));
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  document.getElementById('weekLabel').textContent = `Semaine du ${fmt(mon)} → ${fmt(fri)}`;
+}
+
+function buildSources() {
+  const c = document.getElementById('sourcesContainer');
+  for (const [cat, links] of Object.entries(SOURCES_DATA)) {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<div class="card-head">${cat}</div>`;
+    const body = document.createElement('div'); body.style.padding = '0';
+    links.forEach(l => {
+      body.innerHTML += `
+        <div class="source-link">
+          <div><div class="source-name">▸ ${l.name}</div><div class="source-url">${l.url}</div></div>
+          <a class="source-btn" href="${l.url}" target="_blank">Ouvrir →</a>
+        </div>`;
+    });
+    card.appendChild(body);
+    c.appendChild(card);
+  }
+}
+
+function buildCal() {
+  const c = document.getElementById('calContainer');
+  JOURS.forEach(j => {
+    c.innerHTML += `
+      <div class="cal-day">
+        <div class="cal-day-head">
+          <span>${j.toUpperCase()}</span>
+          <label class="risk-toggle" id="risk_label_${j}">
+            <input type="checkbox" id="risk_${j}" onchange="toggleRisk('${j}')">
+            🔴 JOUR À RISQUE — ne pas trader
+          </label>
+        </div>
+        <div style="padding:12px 18px">
+          <textarea id="cal_${j}" placeholder="Événements majeurs : ex. CPI US 14h30, NFP vendredi 14h30..." style="min-height:54px"></textarea>
+        </div>
+      </div>`;
+  });
+}
+
+function toggleRisk(jour) {
+  const lbl = document.getElementById('risk_label_' + jour);
+  lbl.style.color = document.getElementById('risk_' + jour).checked ? 'var(--red)' : '';
+}
+
+function buildCompareBody() {
+  const tbody = document.getElementById('compareBody');
+  tbody.innerHTML = '';
+  DONNEES.forEach(d => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${d.label}</td>
+        <td id="cmp_${d.key}_eur">—</td>
+        <td id="cmp_${d.key}_gbp">—</td>
+        <td id="cmp_${d.key}_av" style="color:var(--cyan)">—</td>
+      </tr>`;
+  });
+}
+
+// ─────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ─────────────────────────────────────────────
+// CALCUL BIAIS
+// ─────────────────────────────────────────────
+function scoreOf(val) { return val === 'Haussier' ? 1 : val === 'Baissier' ? -1 : 0; }
+
+function calculerBiais() {
+  const devises = ['usd', 'eur', 'gbp'];
+  const scores = {};
+  devises.forEach(dev => {
+    scores[dev] = 0;
+    DONNEES.forEach(d => {
+      const el = document.getElementById(`${d.key}_${dev}`);
+      if (el) scores[dev] += scoreOf(el.value);
+    });
+  });
+
+  // Mise à jour tableau comparaison
+  let eurTotal = 0, gbpTotal = 0;
+  DONNEES.forEach(d => {
+    const eurS = scoreOf(document.getElementById(`${d.key}_eur`)?.value);
+    const gbpS = scoreOf(document.getElementById(`${d.key}_gbp`)?.value);
+    const lbl = s => s === 1 ? '↑ Haussier' : s === -1 ? '↓ Baissier' : '= Neutre';
+    document.getElementById(`cmp_${d.key}_eur`).textContent = lbl(eurS);
+    document.getElementById(`cmp_${d.key}_gbp`).textContent = lbl(gbpS);
+    const av = eurS > gbpS ? 'EUR ✓' : gbpS > eurS ? 'GBP ✓' : '=';
+    document.getElementById(`cmp_${d.key}_av`).textContent = av;
+    eurTotal += eurS; gbpTotal += gbpS;
+  });
+
+  document.getElementById('scoreEur').textContent = (eurTotal >= 0 ? '+' : '') + eurTotal;
+  document.getElementById('scoreGbp').textContent = (gbpTotal >= 0 ? '+' : '') + gbpTotal;
+  document.getElementById('vehicule').textContent =
+    eurTotal > gbpTotal ? '→ EUR/USD' : gbpTotal > eurTotal ? '→ GBP/USD' : '→ Équivalent';
+
+  // Biais suggéré
+  const usdScore = scores['usd'];
+  function suggest(devScore) {
+    const diff = devScore - usdScore;
+    if (diff >= 2)  return { biais: 'Haussier', conv: Math.min(90, 50 + diff * 8) };
+    if (diff <= -2) return { biais: 'Baissier', conv: Math.min(90, 50 + Math.abs(diff) * 8) };
+    return { biais: 'Neutre', conv: 40 };
+  }
+
+  const eurRes = suggest(scores['eur']);
+  const gbpRes = suggest(scores['gbp']);
+
+  // Appliquer aux radios
+  document.querySelector(`input[name="biais_eur"][value="${eurRes.biais}"]`).checked = true;
+  document.querySelector(`input[name="biais_gbp"][value="${gbpRes.biais}"]`).checked = true;
+  document.getElementById('conv_eur').value = eurRes.conv;
+  document.getElementById('conv_eur_val').textContent = eurRes.conv;
+  document.getElementById('conv_gbp').value = gbpRes.conv;
+  document.getElementById('conv_gbp_val').textContent = gbpRes.conv;
+
+  // Result box
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  const setResult = (id_b, id_c, res) => {
+    const el = document.getElementById(id_b);
+    el.textContent = res.biais.toUpperCase();
+    el.className = 'result-biais ' + res.biais[0];
+    document.getElementById(id_c).textContent = `Conviction : ${Math.round(res.conv)}%`;
+  };
+  setResult('res_eur_biais', 'res_eur_conv', eurRes);
+  setResult('res_gbp_biais', 'res_gbp_conv', gbpRes);
+
+  // Aller sur onglet biais
+  document.querySelectorAll('.tab')[2].click();
+}
+
+// ─────────────────────────────────────────────
+// SAVE / LOAD (localStorage)
+// ─────────────────────────────────────────────
+function collectData() {
+  const d = { date: new Date().toISOString().slice(0,10), entries: {}, cal: {}, resume: {} };
+  ['usd','eur','gbp'].forEach(dev => {
+    DONNEES.forEach(dk => {
+      const el = document.getElementById(`${dk.key}_${dev}`);
+      const note = document.getElementById(`${dk.key}_${dev}_note`);
+      if (el)   d.entries[`${dk.key}_${dev}`]      = el.value;
+      if (note) d.entries[`${dk.key}_${dev}_note`] = note.value;
+    });
+  });
+  d.biais_eur  = document.querySelector('input[name="biais_eur"]:checked')?.value || 'Neutre';
+  d.biais_gbp  = document.querySelector('input[name="biais_gbp"]:checked')?.value || 'Neutre';
+  d.conv_eur   = document.getElementById('conv_eur').value;
+  d.conv_gbp   = document.getElementById('conv_gbp').value;
+  d.plan_eur   = document.getElementById('plan_eur').value;
+  d.plan_gbp   = document.getElementById('plan_gbp').value;
+  JOURS.forEach(j => {
+    d.cal[j + '_events'] = document.getElementById('cal_' + j)?.value || '';
+    d.cal[j + '_risk']   = document.getElementById('risk_' + j)?.checked || false;
+  });
+  ['usd','eur','gbp'].forEach(dev => {
+    ['tend','fact','risk'].forEach(f => {
+      const el = document.getElementById(`res_${dev}_${f}`);
+      if (el) d.resume[`${dev}_${f}`] = el.value;
+    });
+  });
+  return d;
+}
+
+function sauvegarder() {
+  try {
+    localStorage.setItem('algora_biais', JSON.stringify(collectData()));
+    showToast('✓ Sauvegardé');
+  } catch(e) { showToast('Erreur sauvegarde', true); }
+}
+
+function charger() {
+  try {
+    const raw = localStorage.getItem('algora_biais');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    for (const [k, v] of Object.entries(d.entries || {})) {
+      const el = document.getElementById(k);
+      if (el) el.value = v;
+    }
+    if (d.biais_eur) { const r = document.querySelector(`input[name="biais_eur"][value="${d.biais_eur}"]`); if (r) r.checked = true; }
+    if (d.biais_gbp) { const r = document.querySelector(`input[name="biais_gbp"][value="${d.biais_gbp}"]`); if (r) r.checked = true; }
+    if (d.conv_eur) { document.getElementById('conv_eur').value = d.conv_eur; document.getElementById('conv_eur_val').textContent = d.conv_eur; }
+    if (d.conv_gbp) { document.getElementById('conv_gbp').value = d.conv_gbp; document.getElementById('conv_gbp_val').textContent = d.conv_gbp; }
+    if (d.plan_eur) document.getElementById('plan_eur').value = d.plan_eur;
+    if (d.plan_gbp) document.getElementById('plan_gbp').value = d.plan_gbp;
+    JOURS.forEach(j => {
+      const ev = document.getElementById('cal_' + j); if (ev && d.cal?.[j+'_events']) ev.value = d.cal[j+'_events'];
+      const rk = document.getElementById('risk_' + j); if (rk && d.cal?.[j+'_risk']) { rk.checked = d.cal[j+'_risk']; toggleRisk(j); }
+    });
+    for (const [k, v] of Object.entries(d.resume || {})) {
+      const el = document.getElementById('res_' + k); if (el) el.value = v;
+    }
+  } catch(e) { console.log('Chargement:', e); }
+}
+
+function resetConfirm() {
+  if (!confirm('Effacer toutes les données de la semaine ?')) return;
+  localStorage.removeItem('algora_biais');
+  location.reload();
+}
+
+// ─────────────────────────────────────────────
+// EXPORT TXT
+// ─────────────────────────────────────────────
+function exporterTxt() {
+  const d = collectData();
+  let txt = [
+    '============================================================',
+    'ALGORA FINANCE — BIAIS DE LA SEMAINE',
+    `Date : ${d.date}`,
+    '============================================================', '',
+    '── DONNÉES FONDAMENTALES ──', '',
+  ].join('\n');
+
+  DONNEES.forEach(dk => {
+    txt += `\n[ ${dk.label} ]\n`;
+    ['usd','eur','gbp'].forEach(dev => {
+      const score = d.entries[`${dk.key}_${dev}`] || 'Neutre';
+      const note  = d.entries[`${dk.key}_${dev}_note`] || '';
+      txt += `  ${dev.toUpperCase()}  → ${score}\n`;
+      if (note) txt += `        Note: ${note}\n`;
+    });
+  });
+
+  txt += `\n── BIAIS FINAL ──\n\n`;
+  txt += `EUR/USD → ${d.biais_eur}   Conviction: ${d.conv_eur}%\n`;
+  if (d.plan_eur) txt += `  Plan: ${d.plan_eur}\n`;
+  txt += `GBP/USD → ${d.biais_gbp}   Conviction: ${d.conv_gbp}%\n`;
+  if (d.plan_gbp) txt += `  Plan: ${d.plan_gbp}\n`;
+
+  txt += `\n── CALENDRIER ──\n`;
+  JOURS.forEach(j => {
+    const ev = d.cal[j+'_events'] || '';
+    const rk = d.cal[j+'_risk'] ? ' [JOUR À RISQUE]' : '';
+    if (ev || rk) txt += `${j}${rk}: ${ev}\n`;
+  });
+
+  txt += `\n============================================================\nALGORA FINANCE — Un setup sans biais HTF, c'est un pari.\n============================================================\n`;
+
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `biais_algora_${d.date}.txt`;
+  a.click();
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function showToast(msg, err=false) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position:'fixed', bottom:'28px', right:'28px',
+    background: err ? 'var(--red)' : 'var(--cyan)',
+    color:'#000', fontFamily:'var(--mono)', fontSize:'12px',
+    letterSpacing:'2px', padding:'12px 22px', borderRadius:'4px',
+    zIndex:9999, transition:'opacity .4s',
+  });
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 2200);
+}
+
+// Auto-save toutes les 60s
+setInterval(sauvegarder, 60000);
+</script>
+</body>
+</html>
